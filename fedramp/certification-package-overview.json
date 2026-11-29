@@ -4,7 +4,7 @@
     "providerName": "DemoCloud (Fictional Training Provider)",
     "serviceName": "DemoCloud Security Validation Service",
     "serviceAcronym": "DC-SVS",
-    "serviceDescription": "DemoCloud is a fictional cloud service offering used for an educational FedRAMP 20x Class C laboratory. The service demonstrates automated software security validation, vulnerability detection, and security evidence generation through GitHub Actions and Trivy. This is a training scenario and does not represent an actual FedRAMP-certified cloud service.",
+    "serviceDescription": "A fictional educational FedRAMP 20x Class C laboratory demonstrating automated security validation, vulnerability detection, and machine-readable evidence generation. The sample Flask API is currently source code only and is not deployed as a production service. No real federal customer data is processed.",
     "certificationType": "20x",
     "fedRampPackageId": "DemoCloud (DC)",
     "ueiNumber": "",
@@ -36,17 +36,337 @@
   "certifiedServices": [
     {
       "serviceName": "DemoCloud Security Validation API",
-      "serviceDescription": "Educational service for automated security scanning and machine-readable evidence generation. Its security category has not yet been formally determined in this training simulation."
+      "serviceDescription": "A source-code-only sample API used in an educational security validation exercise. It is not currently deployed or available to customers."
     }
   ],
+  "minimumAssessmentScopeMetadata": {
+    "certificationProgram": "FedRAMP 20x",
+    "targetCertificationClass": "C",
+    "exerciseType": "Educational Simulation",
+    "scopeStatus": "SIMULATED_NOT_FORMALLY_ASSESSED",
+    "actualFederalCustomerDataPresent": false,
+    "dataUsed": [
+      "Public source code",
+      "Synthetic training data",
+      "Synthetic security scan reports"
+    ],
+    "securityCategorization": {
+      "standard": "FIPS 199",
+      "status": "ILLUSTRATIVE_TRAINING_ASSUMPTION_ONLY",
+      "confidentiality": "LOW",
+      "integrity": "LOW",
+      "availability": "LOW",
+      "overallImpact": "LOW",
+      "rationale": "The laboratory uses synthetic and public training information only. These values are illustrative and do not represent an official federal information system categorization."
+    },
+    "applicableFedRAMPRules": [
+      {
+        "ruleId": "MAS-CSO-IIR",
+        "nistControls": [
+          "CM-08(04)",
+          "RA-03",
+          "SI-04(19)"
+        ]
+      },
+      {
+        "ruleId": "MAS-CSO-FLO",
+        "nistControls": [
+          "AC-04",
+          "CM-12",
+          "CM-12(01)",
+          "RA-03",
+          "SI-04(19)"
+        ]
+      },
+      {
+        "ruleId": "MAS-CSO-TPR",
+        "nistControls": [
+          "RA-03"
+        ]
+      }
+    ],
+    "limitations": [
+      "No production deployment exists.",
+      "No real federal customer data is processed.",
+      "The assessment boundary is illustrative and requires independent review.",
+      "The FIPS 199 categorization is a training assumption, not an approved categorization."
+    ]
+  },
+  "informationResources": [
+    {
+      "resourceId": "DCL-IR-001",
+      "resourceName": "DemoCloud Flask API",
+      "resourceType": "Application Source Code",
+      "provider": "DemoCloud",
+      "location": "app/main.py",
+      "description": "The sample Flask application implementing the DemoCloud API.",
+      "scopeDecision": "INCLUDED_IN_TRAINING_SCOPE",
+      "scopeRationale": "The application source code determines the behavior and security properties of the hypothetical service.",
+      "deploymentStatus": "SOURCE_CODE_ONLY_NOT_DEPLOYED",
+      "dataTypes": [
+        "Synthetic API test requests"
+      ],
+      "actualFederalCustomerDataPresent": false,
+      "securityCategory": {
+        "standard": "FIPS 199",
+        "confidentiality": "LOW",
+        "integrity": "LOW",
+        "availability": "LOW",
+        "status": "TRAINING_ASSUMPTION_ONLY"
+      }
+    },
+    {
+      "resourceId": "DCL-IR-002",
+      "resourceName": "DemoCloud GitHub Repository",
+      "resourceType": "Source Code Repository",
+      "provider": "GitHub, Inc.",
+      "location": "https://github.com/Motiee/fedramp-20x-demo",
+      "description": "Repository containing application code, security policies, FedRAMP documents, and CI/CD workflows.",
+      "scopeDecision": "INCLUDED_IN_TRAINING_SCOPE",
+      "scopeRationale": "Repository integrity affects the integrity of application source code and security documentation.",
+      "dataTypes": [
+        "Source code",
+        "Configuration files",
+        "Security policies",
+        "FedRAMP package documents"
+      ],
+      "actualFederalCustomerDataPresent": false,
+      "securityCategory": {
+        "standard": "FIPS 199",
+        "confidentiality": "LOW",
+        "integrity": "LOW",
+        "availability": "LOW",
+        "status": "TRAINING_ASSUMPTION_ONLY"
+      }
+    },
+    {
+      "resourceId": "DCL-IR-003",
+      "resourceName": "GitHub Actions Execution Environment",
+      "resourceType": "CI/CD Execution Platform",
+      "provider": "GitHub, Inc.",
+      "location": ".github/workflows/security-validation.yml",
+      "description": "GitHub-hosted Ubuntu runners executing security scans and FedRAMP document validation.",
+      "scopeDecision": "INCLUDED_IN_TRAINING_SCOPE",
+      "scopeRationale": "The execution environment processes source code and produces security assessment evidence.",
+      "dataTypes": [
+        "Source code",
+        "Workflow configuration",
+        "Security scan results"
+      ],
+      "actualFederalCustomerDataPresent": false,
+      "securityCategory": {
+        "standard": "FIPS 199",
+        "confidentiality": "LOW",
+        "integrity": "LOW",
+        "availability": "LOW",
+        "status": "TRAINING_ASSUMPTION_ONLY"
+      }
+    },
+    {
+      "resourceId": "DCL-IR-004",
+      "resourceName": "Security Evidence Artifact Storage",
+      "resourceType": "Evidence Storage",
+      "provider": "GitHub, Inc.",
+      "location": "GitHub Actions Artifacts",
+      "description": "Storage of Trivy results, generated security evidence, and FedRAMP validation outputs.",
+      "scopeDecision": "INCLUDED_IN_TRAINING_SCOPE",
+      "scopeRationale": "The availability and integrity of security evidence are necessary for the assessment workflow.",
+      "dataTypes": [
+        "trivy-results.json",
+        "security-evidence.json",
+        "assessment-report.md",
+        "CPO validation results"
+      ],
+      "retentionDays": 30,
+      "actualFederalCustomerDataPresent": false,
+      "securityCategory": {
+        "standard": "FIPS 199",
+        "confidentiality": "LOW",
+        "integrity": "LOW",
+        "availability": "LOW",
+        "status": "TRAINING_ASSUMPTION_ONLY"
+      }
+    },
+    {
+      "resourceId": "DCL-IR-005",
+      "resourceName": "Trivy Security Scanner",
+      "resourceType": "Security Scanning Software",
+      "provider": "Aqua Security Open Source Project",
+      "location": "GitHub Actions workflow",
+      "description": "Filesystem scanner identifying vulnerabilities, misconfigurations, and exposed secrets.",
+      "scopeDecision": "INCLUDED_IN_TRAINING_SCOPE",
+      "scopeRationale": "The scanner generates security findings used to evaluate the application and produce assessment evidence.",
+      "dataTypes": [
+        "Repository files",
+        "Dependency manifests",
+        "Security scan results"
+      ],
+      "actualFederalCustomerDataPresent": false,
+      "securityCategory": {
+        "standard": "FIPS 199",
+        "confidentiality": "LOW",
+        "integrity": "LOW",
+        "availability": "LOW",
+        "status": "TRAINING_ASSUMPTION_ONLY"
+      }
+    },
+    {
+      "resourceId": "DCL-IR-006",
+      "resourceName": "Flask Dependency",
+      "resourceType": "Third-Party Software Component",
+      "provider": "Pallets Projects",
+      "location": "requirements.txt",
+      "description": "Python web framework dependency declared as Flask 3.1.2.",
+      "scopeDecision": "INCLUDED_IN_TRAINING_SCOPE",
+      "scopeRationale": "The dependency contributes to the application attack surface and must be reviewed for known vulnerabilities.",
+      "deploymentStatus": "DECLARED_DEPENDENCY_NOT_CURRENTLY_DEPLOYED",
+      "actualFederalCustomerDataPresent": false,
+      "securityCategory": {
+        "standard": "FIPS 199",
+        "confidentiality": "LOW",
+        "integrity": "LOW",
+        "availability": "LOW",
+        "status": "TRAINING_ASSUMPTION_ONLY"
+      }
+    }
+  ],
+  "informationFlows": [
+    {
+      "flowId": "DCL-FLOW-001",
+      "source": "Developer Workstation",
+      "destination": "GitHub Repository",
+      "informationType": [
+        "Source code",
+        "Configuration",
+        "Documentation"
+      ],
+      "purpose": "Source code and documentation management.",
+      "transportProtection": "HTTPS",
+      "federalCustomerDataPresent": false,
+      "flowStatus": "ACTIVE_IN_TRAINING_ENVIRONMENT"
+    },
+    {
+      "flowId": "DCL-FLOW-002",
+      "source": "GitHub Repository",
+      "destination": "GitHub Actions Runner",
+      "informationType": [
+        "Application source code",
+        "Workflow definitions",
+        "Dependency manifests"
+      ],
+      "purpose": "Checkout source code for automated security validation.",
+      "transportProtection": "GitHub-managed HTTPS connection",
+      "federalCustomerDataPresent": false,
+      "flowStatus": "ACTIVE_IN_TRAINING_ENVIRONMENT"
+    },
+    {
+      "flowId": "DCL-FLOW-003",
+      "source": "Trivy Vulnerability Database Distribution",
+      "destination": "GitHub Actions Runner",
+      "informationType": [
+        "Vulnerability database",
+        "Security advisory metadata"
+      ],
+      "purpose": "Obtain vulnerability intelligence required for scanning.",
+      "transportProtection": "HTTPS",
+      "federalCustomerDataPresent": false,
+      "flowStatus": "ACTIVE_IN_TRAINING_ENVIRONMENT"
+    },
+    {
+      "flowId": "DCL-FLOW-004",
+      "source": "GitHub Actions Runner",
+      "destination": "GitHub Actions Artifact Storage",
+      "informationType": [
+        "Trivy JSON report",
+        "Security Evidence JSON",
+        "Assessment Markdown report"
+      ],
+      "purpose": "Retain automated security assessment evidence.",
+      "transportProtection": "GitHub-managed HTTPS connection",
+      "federalCustomerDataPresent": false,
+      "flowStatus": "ACTIVE_IN_TRAINING_ENVIRONMENT"
+    },
+    {
+      "flowId": "DCL-FLOW-005",
+      "source": "GitHub Actions Artifact Storage",
+      "destination": "Simulated Assessor",
+      "informationType": [
+        "Security scan reports",
+        "FedRAMP validation evidence"
+      ],
+      "purpose": "Independent review of laboratory assessment outputs.",
+      "transportProtection": "HTTPS",
+      "federalCustomerDataPresent": false,
+      "flowStatus": "MANUAL_RETRIEVAL"
+    }
+  ],
+  "thirdPartyInformationResources": {
+    "certified": [],
+    "nonCertified": [
+      {
+        "name": "GitHub.com, GitHub Actions and GitHub Actions Artifacts",
+        "provider": "GitHub, Inc.",
+        "website": "https://github.com",
+        "useCase": "Source code hosting, workflow execution, and storage of security assessment artifacts.",
+        "generalUsageAndConfiguration": "The laboratory uses a public GitHub repository. GitHub Actions runs on ubuntu-latest for push, pull_request, and manual workflow events. The workflow uses contents: read permissions and stores artifacts for 30 days.",
+        "explanationOrJustificationForUse": "GitHub provides an accessible platform for the educational source code repository, automation, and evidence exchange.",
+        "mitigationMeasures": [
+          "Only public source code and synthetic training data are used.",
+          "No real federal customer data or production credentials are stored in the repository.",
+          "The workflow uses read-only repository content permissions."
+        ],
+        "compensatingControls": [
+          "Original scan reports are retained as separate artifacts.",
+          "Generated evidence records the source commit and SHA256 hash.",
+          "Assessment outputs are reviewed separately from the pipeline execution."
+        ],
+        "fedrampStatusNote": "This educational package makes no claim that the specific GitHub.com services used here are FedRAMP certified or authorized. Other GitHub service offerings must be evaluated separately."
+      },
+      {
+        "name": "Trivy",
+        "provider": "Aqua Security Open Source Project",
+        "website": "https://trivy.dev/",
+        "useCase": "Filesystem vulnerability, misconfiguration, and secret scanning.",
+        "generalUsageAndConfiguration": "The GitHub Actions workflow invokes aquasecurity/trivy-action at version v0.36.0. It scans the repository filesystem using vuln, misconfig, and secret scanners and reports CRITICAL and HIGH findings.",
+        "explanationOrJustificationForUse": "Trivy provides automated security analysis and machine-readable JSON reports for the laboratory.",
+        "mitigationMeasures": [
+          "The scanner runs as a CI job rather than as a production application component.",
+          "The scan report and scanner version are retained for review.",
+          "The scanner version is explicitly declared in the workflow."
+        ],
+        "compensatingControls": [
+          "The original scan report is preserved.",
+          "The generated evidence contains a SHA256 hash of the original report.",
+          "A simulated assessor can independently inspect the scanner output."
+        ]
+      },
+      {
+        "name": "Flask",
+        "provider": "Pallets Projects",
+        "website": "https://flask.palletsprojects.com/",
+        "useCase": "Python web framework dependency declared by the sample application.",
+        "generalUsageAndConfiguration": "Flask version 3.1.2 is declared in requirements.txt. The current laboratory pipeline scans the dependency manifest but does not deploy the application.",
+        "explanationOrJustificationForUse": "Flask provides a simple framework for demonstrating application-level security scanning.",
+        "mitigationMeasures": [
+          "The dependency version is explicitly pinned.",
+          "Dependency information is included in automated repository scans."
+        ],
+        "compensatingControls": [
+          "The sample application is not deployed to production.",
+          "No real federal customer data is processed.",
+          "Dependency changes are subject to automated security scanning."
+        ]
+      }
+    ]
+  },
   "packageMetadata": {
     "responsibleOfficial": {
       "name": "DemoCloud Security Program Owner",
       "title": "FedRAMP Certification Package Owner",
       "contactEmail": "package-owner@democloud.example"
     },
-    "version": "0.1.0",
+    "version": "0.2.0",
     "lastUpdated": "2026-11-29T00:00:00Z",
-    "sourceOfUpdate": "Initial creation of the DemoCloud FedRAMP 20x Class C training package"
+    "sourceOfUpdate": "Added simulated Minimum Assessment Scope, information resources, information flows, and third-party resource details."
   }
 }
