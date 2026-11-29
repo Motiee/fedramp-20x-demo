@@ -1,0 +1,43 @@
+
+name: FedRAMP 20x - Security Validation
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  security-scan:
+    name: Security Assessment
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout source code
+        uses: actions/checkout@v7
+
+      - name: Run Trivy Security Scan
+        uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          scan-type: fs
+          scan-ref: .
+          scanners: vuln,misconfig,secret
+          format: json
+          output: trivy-results.json
+          severity: CRITICAL,HIGH
+          exit-code: '1'
+
+      - name: Upload Security Evidence
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: trivy-security-evidence
+          path: trivy-results.json
+          if-no-files-found: warn
+          retention-days: 30
