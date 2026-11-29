@@ -3,6 +3,7 @@ import json
 import re
 import sys
 from pathlib import Path
+from urllib.parse import urlparse
 
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -11,8 +12,15 @@ JSON_FILE = ROOT / "fedramp/certification-package-overview.json"
 MARKDOWN_FILE = ROOT / "fedramp/certification-package-overview.md"
 POLICY_INDEX_FILE = ROOT / "fedramp/policy-index.json"
 
-
 errors = []
+
+
+def load_json(path):
+    if not path.is_file():
+        raise FileNotFoundError(f"File not found: {path}")
+
+    with path.open(encoding="utf-8") as file:
+        return json.load(file)
 
 
 def check_equal(label, actual, expected):
@@ -20,13 +28,6 @@ def check_equal(label, actual, expected):
         errors.append(
             f"{label}: expected {expected!r}, got {actual!r}"
         )
-
-
-def load_json(path):
-    if not path.is_file():
-        raise FileNotFoundError(f"File not found: {path}")
-
-    return json.loads(path.read_text(encoding="utf-8"))
 
 
 def get_section(content, heading, level):
@@ -56,15 +57,20 @@ def get_section(content, heading, level):
 
 def parse_first_table(content):
     lines = content.splitlines()
+    table_lines = []
+    started = False
 
-    table_lines = [
-        line.strip()
-        for line in lines
-        if line.strip().startswith("|")
-    ]
+    for line in lines:
+        stripped = line.strip()
+
+        if stripped.startswith("|"):
+            table_lines.append(stripped)
+            started = True
+        elif started:
+            break
 
     if len(table_lines) < 2:
-        raise ValueError("Markdown table not found")
+        return None
 
     def parse_row(line):
         return [
@@ -73,22 +79,44 @@ def parse_first_table(content):
         ]
 
     headers = parse_row(table_lines[0])
-
     rows = []
 
     for line in table_lines[1:]:
         cells = parse_row(line)
 
-        if all(re.fullmatch(r":?-{3,}:?", c) for c in cells):
+        is_separator = all(
+            re.fullmatch(r":?-{3,}:?", cell)
+            for cell in cells
+        )
+
+        if is_separator:
             continue
 
         if len(cells) != len(headers):
-            raise ValueError(f"Invalid Markdown table row: {line}")
+            raise ValueError(
+                f"Invalid Markdown table row: {line}"
+            )
 
         rows.append(dict(zip(headers, cells)))
 
     return rows
 
+
+def normalize_name(value):
+    return re.sub(
+        r"[^a-z0-9]",
+        "",
+        value.casefold()
+    )
+
+
+def third_party_key(value):
+    normalized = normalize_name(value)
+
+    if normalized.startswith("github"):
+        return "github"
+
+    return normalized
 
 
 def load_third_party_sections(content):
@@ -98,64 +126,73 @@ def load_third_party_sections(content):
         2
     )
 
-    matches = list(re.finditer(
-        r"^### (8\.\d+)\s+(.+?)\s*$",
-        section,
+    pattern = re.compile(
+        r"^###\s+(8\.\d+)\s+(.+?)\s*$",
         re.MULTILINE
-    ))
+    )
 
+    headings = list(pattern.finditer(section))
     result = {}
 
-    for index, match in enumerate(matches):
+    for index, match in enumerate(headings):
         start = match.end()
 
-        end = (
-            matches[index + 1].start()
-            if index + 1 < len(matches)
-            else len(section)
-        )
+        if index + 1 < len(headings):
+            end = headings[index + 1].start()
+        else:
+            end = len(section)
 
         block = section[start:end]
+        rows = parse_first_table(block)
 
-        # Skip explanatory subsections without a table.
-        has_table = any(
-            line.strip().startswith("|")
-            for line in block.splitlines()
-        )
-
-        if not has_table:
+        # Explanatory headings without a table are not resources.
+        if rows is None:
             continue
 
-        heading = match.group(2).strip()
+        heading_name = match.group(2).strip()
+        key = third_party_key(heading_name)
 
-        result[heading.lower()] = parse_first_table(block)
+        if key in result:
+            raise ValueError(
+                f"Duplicate third-party section: {heading_name}"
+            )
+
+        result[key] = rows
 
     return result
 
 
+def location_matches(markdown_location, json_location):
+    actual = markdown_location.strip()
+    expected = json_location.strip()
 
-def next_index(heading, section):
-    match = re.search(
-        r"^### (8\.\d+)\s+" + re.escape(heading) + r"\s*$",
-        section,
-        re.MULTILINE
-    )
+    if actual == expected:
+        return True
 
-    if not match:
-        raise ValueError(f"Third-party section not found: {heading}")
+    # Human-readable GitHub label versus canonical repository URL.
+    if actual == "GitHub":
+        parsed = urlparse(expected)
 
-    return match.group(1)
+        if parsed.hostname in ("github.com", "www.github.com"):
+            return True
+
+    # A Markdown filename may represent a full repository path.
+    if Path(expected).name == actual:
+        return True
+
+    # Human-readable workflow label versus its descriptive JSON value.
+    if (
+        actual == "GitHub Actions"
+        and expected == "GitHub Actions workflow"
+    ):
+        return True
+
+    return False
 
 
-def main():
-    cpo = load_json(JSON_FILE)
-    policy_index = load_json(POLICY_INDEX_FILE)
-    markdown = MARKDOWN_FILE.read_text(encoding="utf-8")
-
-    print("Validating CPO JSON and Markdown consistency...")
-
-    # 1. Document version and date
-    json_version = cpo["packageMetadata"]["version"]
+def validate_document_metadata(cpo, markdown):
+    package_metadata = cpo["packageMetadata"]
+    json_version = package_metadata["version"]
 
     version_match = re.search(
         r"^\*\*Document Version:\*\*\s*(.+)$",
@@ -163,7 +200,7 @@ def main():
         re.MULTILINE
     )
 
-    if not version_match:
+    if version_match is None:
         errors.append("Document Version not found in Markdown")
     else:
         check_equal(
@@ -178,73 +215,95 @@ def main():
         re.MULTILINE
     )
 
-    if not date_match:
+    if date_match is None:
         errors.append("Last Updated not found in Markdown")
     else:
         check_equal(
-            "Last updated date",
+            "Last Updated",
             date_match.group(1).strip(),
-            cpo["packageMetadata"]["lastUpdated"][:10]
+            package_metadata["lastUpdated"][:10]
         )
 
-    metadata = parse_first_table(
-        get_section(markdown, "## 12. Package Metadata", 2)
+    rows = parse_first_table(
+        get_section(
+            markdown,
+            "## 12. Package Metadata",
+            2
+        )
     )
 
-    metadata_version = next(
-        (row["Value"] for row in metadata if row["Field"] == "Version"),
-        None
-    )
+    if rows is None:
+        errors.append("Package Metadata table not found")
+        return
+
+    metadata = {
+        row["Field"]: row["Value"]
+        for row in rows
+    }
 
     check_equal(
         "Package metadata version",
-        metadata_version,
+        metadata.get("Version"),
         json_version
     )
 
-    # 2. Service identification
-    service_table = parse_first_table(
-        get_section(markdown, "## 1. Service Identification", 2)
+
+def validate_service_identification(cpo, markdown):
+    rows = parse_first_table(
+        get_section(
+            markdown,
+            "## 1. Service Identification",
+            2
+        )
     )
 
-    service_values = {
+    if rows is None:
+        errors.append("Service Identification table not found")
+        return
+
+    values = {
         row["Field"]: row["Value"]
-        for row in service_table
+        for row in rows
     }
 
     identification = cpo["serviceIdentification"]
 
-    service_fields = {
+    field_mapping = {
         "Provider Name": "providerName",
         "Service Name": "serviceName",
         "Service Acronym": "serviceAcronym",
         "Certification Type": "certificationType"
     }
 
-    for markdown_key, json_key in service_fields.items():
+    for markdown_field, json_field in field_mapping.items():
         check_equal(
-            markdown_key,
-            service_values.get(markdown_key),
-            identification.get(json_key)
+            markdown_field,
+            values.get(markdown_field),
+            identification.get(json_field)
         )
 
-    # 3. Information resources
-    resources_section = get_section(
+
+def validate_information_resources(cpo, markdown):
+    section = get_section(
         markdown,
         "### 6.3 Information Resources",
         3
     )
 
-    resource_rows = parse_first_table(resources_section)
+    rows = parse_first_table(section)
+
+    if rows is None:
+        errors.append("Information Resources table not found")
+        return 0
+
+    markdown_resources = {
+        row["Resource ID"]: row
+        for row in rows
+    }
 
     json_resources = {
         item["resourceId"]: item
         for item in cpo.get("informationResources", [])
-    }
-
-    markdown_resources = {
-        row["Resource ID"]: row
-        for row in resource_rows
     }
 
     check_equal(
@@ -274,24 +333,35 @@ def main():
             resource["resourceType"]
         )
 
-        check_equal(
-            f"{resource_id} location",
+        if not location_matches(
             row["Location"],
             resource["location"]
-        )
+        ):
+            errors.append(
+                f"{resource_id} location mismatch: "
+                f"Markdown={row['Location']!r}, "
+                f"JSON={resource['location']!r}"
+            )
 
-    # 4. Information flows
-    flows_section = get_section(
+    return len(json_resources)
+
+
+def validate_information_flows(cpo, markdown):
+    section = get_section(
         markdown,
         "## 7. Information Flows",
         2
     )
 
-    flow_rows = parse_first_table(flows_section)
+    rows = parse_first_table(section)
+
+    if rows is None:
+        errors.append("Information Flows table not found")
+        return 0
 
     markdown_flows = {
         row["Flow ID"]: row
-        for row in flow_rows
+        for row in rows
     }
 
     json_flows = {
@@ -326,33 +396,30 @@ def main():
             flow["destination"]
         )
 
-    # 5. Third-party resources
-    third_party_data = cpo["thirdPartyInformationResources"]
-    third_party = third_party_data["nonCertified"]
+    return len(json_flows)
 
-    markdown_third_party = load_third_party_sections(markdown)
 
-aliases = {
-    "githubcom": "github",
-    "trivy": "trivy",
-    "flask": "flask"
-}
+def validate_third_party_resources(cpo, markdown):
+    third_party = (
+        cpo.get("thirdPartyInformationResources", {})
+        .get("nonCertified", [])
+    )
+
+    markdown_resources = load_third_party_sections(markdown)
 
     check_equal(
         "Third-party resource count",
-        len(markdown_third_party),
+        len(markdown_resources),
         len(third_party)
     )
 
     for resource in third_party:
-        first_word = re.sub(r"[^a-z0-9]","",resource["name"].split()[0].lower())
-        alias = aliases.get(first_word, first_word)
-
-        rows = markdown_third_party.get(alias)
+        key = third_party_key(resource["name"])
+        rows = markdown_resources.get(key)
 
         if rows is None:
             errors.append(
-                f"Third-party resource missing from Markdown: {alias}"
+                f"Third-party resource missing from Markdown: {key}"
             )
             continue
 
@@ -362,50 +429,100 @@ aliases = {
         }
 
         check_equal(
-            f"{alias} provider",
+            f"{key} provider",
             values.get("Provider"),
             resource["provider"]
         )
 
         check_equal(
-            f"{alias} website",
+            f"{key} website",
             values.get("Website"),
             resource["website"]
         )
 
-    # 6. Vulnerability policy status
-    policy_section = get_section(
+    return len(third_party)
+
+
+def validate_policy_status(markdown, policy_index):
+    section = get_section(
         markdown,
         "## 9. Security Policies and Procedures",
         2
     )
 
-    policy_rows = parse_first_table(policy_section)
+    rows = parse_first_table(section)
+
+    if rows is None:
+        errors.append("Security Policies table not found")
+        return
 
     markdown_policy = next(
         (
-            row for row in policy_rows
-            if row["Document"] == "Vulnerability Management Policy"
+            row for row in rows
+            if row.get("Document") == "Vulnerability Management Policy"
         ),
         None
     )
 
     policies = policy_index.get("policies", [])
 
-    if not policies:
-        errors.append("No policies found in policy index")
-    elif markdown_policy is None:
-        errors.append("Vulnerability Management Policy missing from CPO")
-    else:
-        policy = policies[0]
+    policy = next(
+        (
+            item for item in policies
+            if item.get("documentId") == "DCL-POL-VULN-001"
+        ),
+        None
+    )
 
-        check_equal(
-            "Vulnerability policy status",
-            markdown_policy["Status"],
-            policy["implementationStatus"]
+    if markdown_policy is None:
+        errors.append(
+            "Vulnerability Management Policy missing from CPO"
         )
+        return
 
-    # Final result
+    if policy is None:
+        errors.append(
+            "Vulnerability Management Policy missing from policy index"
+        )
+        return
+
+    check_equal(
+        "Vulnerability policy status",
+        markdown_policy.get("Status"),
+        policy.get("implementationStatus")
+    )
+
+
+def main():
+    cpo = load_json(JSON_FILE)
+    policy_index = load_json(POLICY_INDEX_FILE)
+    markdown = MARKDOWN_FILE.read_text(encoding="utf-8")
+
+    print("Validating CPO JSON and Markdown consistency...")
+
+    validate_document_metadata(cpo, markdown)
+    validate_service_identification(cpo, markdown)
+
+    resource_count = validate_information_resources(
+        cpo,
+        markdown
+    )
+
+    flow_count = validate_information_flows(
+        cpo,
+        markdown
+    )
+
+    third_party_count = validate_third_party_resources(
+        cpo,
+        markdown
+    )
+
+    validate_policy_status(
+        markdown,
+        policy_index
+    )
+
     if errors:
         print("\nCPO CONSISTENCY VALIDATION FAILED")
 
@@ -415,16 +532,21 @@ aliases = {
         sys.exit(1)
 
     print("\nCPO CONSISTENCY VALIDATION PASSED")
-    print(f"Package version: {json_version}")
-    print(f"Information resources matched: {len(json_resources)}")
-    print(f"Information flows matched: {len(json_flows)}")
-    print(f"Third-party resources matched: {len(third_party)}")
+    print(f"Package version: {cpo['packageMetadata']['version']}")
+    print(f"Information resources matched: {resource_count}")
+    print(f"Information flows matched: {flow_count}")
+    print(f"Third-party resources matched: {third_party_count}")
     print("Vulnerability policy status: matched")
 
 
 if __name__ == "__main__":
     try:
         main()
-    except (ValueError, KeyError, FileNotFoundError, json.JSONDecodeError) as exc:
+    except (
+        ValueError,
+        KeyError,
+        FileNotFoundError,
+        json.JSONDecodeError
+    ) as exc:
         print(f"VALIDATION ERROR: {exc}")
         sys.exit(1)
