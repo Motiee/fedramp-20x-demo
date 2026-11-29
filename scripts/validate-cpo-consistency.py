@@ -330,7 +330,7 @@ def main():
     )
 
     for resource in third_party:
-        first_word = resource["name"].split()[0].lower()
+        first_word = re.sub(r"[^a-z0-9.]","",resource["name"].split()[0].lower())
         alias = aliases.get(first_word, first_word)
 
         rows = markdown_third_party.get(alias)
