@@ -1,0 +1,27 @@
+
+<svg xmlns="http://www.w3.org/2000/svg"
+     width="240"
+     height="64"
+     viewBox="0 0 240 64">
+
+  <rect width="240"
+        height="64"
+        rx="12"
+        fill="#163B65"/>
+
+  <path d="M25 38
+           C25 27 34 19 45 19
+           C54 19 61 25 64 33
+           C71 28 83 32 83 42
+           H25Z"
+        fill="#FFFFFF"/>
+
+  <text x="96"
+        y="41"
+        font-family="Arial, sans-serif"
+        font-size="23"
+        font-weight="bold"
+        fill="#FFFFFF">
+    DemoCloud
+  </text>
+</svg>
