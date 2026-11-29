@@ -5,17 +5,21 @@ on:
   push:
     branches:
       - main
+
   pull_request:
     branches:
       - main
+
   workflow_dispatch:
 
 permissions:
   contents: read
 
 jobs:
+
+  # Job 1: Application Security Scanning
   security-scan:
-    name: Security Assessment
+    name: Application Security Assessment
     runs-on: ubuntu-latest
 
     steps:
@@ -33,7 +37,7 @@ jobs:
           severity: CRITICAL,HIGH
           exit-code: '1'
 
-      - name: Set up Python
+      - name: Set up Python for Evidence
         if: always() && hashFiles('trivy-results.json') != ''
         uses: actions/setup-python@v7
         with:
@@ -47,10 +51,69 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v7
         with:
-          name: fedramp-security-evidence
+          name: trivy-security-evidence
           path: |
             trivy-results.json
             evidence/security-evidence.json
             evidence/assessment-report.md
+          if-no-files-found: warn
+          retention-days: 30
+
+
+  # Job 2: Official FedRAMP CPO Validation
+  fedramp-cpo-validation:
+    name: FedRAMP CPO Schema Validation
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout source code
+        uses: actions/checkout@v7
+
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: '3.13'
+
+      - name: Install JSON Schema Validator
+        run: |
+          python -m pip install --disable-pip-version-check \
+            'jsonschema[format]==4.26.0'
+
+      - name: Download Official FedRAMP Schemas
+        run: |
+          mkdir -p schemas evidence
+
+          curl --fail --location --retry 3 \
+            --retry-delay 2 --silent --show-error \
+            "https://www.fedramp.gov/schemas/fedramp-certification-package-overview-schema-2026-06-24.json" \
+            -o schemas/fedramp-certification-package-overview-schema-2026-06-24.json
+
+          curl --fail --location --retry 3 \
+            --retry-delay 2 --silent --show-error \
+            "https://www.fedramp.gov/schemas/fedramp-common-definitions-schema-2026-06-24.json" \
+            -o schemas/fedramp-common-definitions-schema-2026-06-24.json
+
+          sha256sum schemas/*.json | tee schemas/SHA256SUMS
+
+      - name: Validate FedRAMP Certification Package Overview
+        run: |
+          set -o pipefail
+
+          python scripts/validate-fedramp-cpo.py \
+            fedramp/certification-package-overview.json \
+            schemas/fedramp-certification-package-overview-schema-2026-06-24.json \
+            schemas/fedramp-common-definitions-schema-2026-06-24.json \
+            2>&1 | tee evidence/cpo-validation.txt
+
+      - name: Upload FedRAMP Validation Evidence
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: fedramp-cpo-validation-evidence
+          path: |
+            evidence/cpo-validation.txt
+            schemas/fedramp-certification-package-overview-schema-2026-06-24.json
+            schemas/fedramp-common-definitions-schema-2026-06-24.json
+            schemas/SHA256SUMS
           if-no-files-found: warn
           retention-days: 30
