@@ -95,7 +95,7 @@ with a FIPS 199 security categorization.
 | Requirement | Current Status |
 |---|---|
 | Secure Configuration Guidance | Pending |
-| Security Policies and Procedures | Pending |
+| Security Policies and Procedures | Partially documented - one draft policy; remaining policies pending |
 | Trust Center | Not implemented |
 | Documentation Repository | GitHub Repository |
 | Next Ongoing Certification Report | Not applicable to this pre-certification simulation |
@@ -299,7 +299,7 @@ The following documentation is planned:
 
 | Document | Status |
 |---|---|
-| Vulnerability Management Policy | Pending |
+| Vulnerability Management Policy | Draft - Educational Simulation |
 | Access Control Policy | Pending |
 | Secure Development Procedure | Pending |
 | Security Incident Response Procedure | Pending |
