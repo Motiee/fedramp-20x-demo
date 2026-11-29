@@ -1,0 +1,52 @@
+
+{
+  "serviceIdentification": {
+    "providerName": "DemoCloud (Fictional Training Provider)",
+    "serviceName": "DemoCloud Security Validation Service",
+    "serviceAcronym": "DC-SVS",
+    "serviceDescription": "DemoCloud is a fictional cloud service offering used for an educational FedRAMP 20x Class C laboratory. The service demonstrates automated software security validation, vulnerability detection, and security evidence generation through GitHub Actions and Trivy. This is a training scenario and does not represent an actual FedRAMP-certified cloud service.",
+    "certificationType": "20x",
+    "fedRampPackageId": "DemoCloud (DC)",
+    "ueiNumber": "",
+    "website": "https://github.com/Motiee/fedramp-20x-demo",
+    "logo": "https://raw.githubusercontent.com/Motiee/fedramp-20x-demo/main/docs/assets/democloud-logo.svg"
+  },
+  "serviceProperties": {
+    "serviceType": [
+      "SaaS"
+    ],
+    "deploymentModel": "Public Cloud",
+    "businessCategory": [
+      "Development Tools",
+      "Cybersecurity & Risk Management"
+    ]
+  },
+  "contactInformation": [
+    {
+      "contactType": "Security",
+      "contactName": "DemoCloud Security Team",
+      "contactEmail": "security@democloud.example"
+    },
+    {
+      "contactType": "Sales",
+      "contactName": "DemoCloud Sales Team",
+      "contactEmail": "sales@democloud.example"
+    }
+  ],
+  "certifiedServices": [
+    {
+      "serviceName": "DemoCloud Security Validation API",
+      "serviceDescription": "Educational service for automated security scanning and machine-readable evidence generation. Its security category has not yet been formally determined in this training simulation."
+    }
+  ],
+  "packageMetadata": {
+    "responsibleOfficial": {
+      "name": "DemoCloud Security Program Owner",
+      "title": "FedRAMP Certification Package Owner",
+      "contactEmail": "package-owner@democloud.example"
+    },
+    "version": "0.1.0",
+    "lastUpdated": "2026-11-29T00:00:00Z",
+    "sourceOfUpdate": "Initial creation of the DemoCloud FedRAMP 20x Class C training package"
+  }
+}
