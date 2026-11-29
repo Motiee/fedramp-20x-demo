@@ -33,11 +33,24 @@ jobs:
           severity: CRITICAL,HIGH
           exit-code: '1'
 
+      - name: Set up Python
+        if: always() && hashFiles('trivy-results.json') != ''
+        uses: actions/setup-python@v7
+        with:
+          python-version: '3.13'
+
+      - name: Generate Security Evidence
+        if: always() && hashFiles('trivy-results.json') != ''
+        run: python scripts/generate-evidence.py
+
       - name: Upload Security Evidence
         if: always()
         uses: actions/upload-artifact@v7
         with:
-          name: trivy-security-evidence
-          path: trivy-results.json
+          name: fedramp-security-evidence
+          path: |
+            trivy-results.json
+            evidence/security-evidence.json
+            evidence/assessment-report.md
           if-no-files-found: warn
           retention-days: 30
