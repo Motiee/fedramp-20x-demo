@@ -90,6 +90,7 @@ def parse_first_table(content):
     return rows
 
 
+
 def load_third_party_sections(content):
     section = get_section(
         content,
@@ -97,26 +98,40 @@ def load_third_party_sections(content):
         2
     )
 
-    headings = re.findall(
-        r"^### 8\.\d+\s+(.+)$",
+    matches = list(re.finditer(
+        r"^### (8\.\d+)\s+(.+?)\s*$",
         section,
         re.MULTILINE
-    )
+    ))
 
     result = {}
 
-    for heading in headings:
-        block = get_section(
-            section,
-            f"### {next_index(heading, section)} {heading}",
-            3
+    for index, match in enumerate(matches):
+        start = match.end()
+
+        end = (
+            matches[index + 1].start()
+            if index + 1 < len(matches)
+            else len(section)
         )
 
-        key = heading.strip().lower()
+        block = section[start:end]
 
-        result[key] = parse_first_table(block)
+        # Skip explanatory subsections without a table.
+        has_table = any(
+            line.strip().startswith("|")
+            for line in block.splitlines()
+        )
+
+        if not has_table:
+            continue
+
+        heading = match.group(2).strip()
+
+        result[heading.lower()] = parse_first_table(block)
 
     return result
+
 
 
 def next_index(heading, section):
@@ -317,11 +332,11 @@ def main():
 
     markdown_third_party = load_third_party_sections(markdown)
 
-    aliases = {
-        "github.com": "github",
-        "trivy": "trivy",
-        "flask": "flask"
-    }
+aliases = {
+    "githubcom": "github",
+    "trivy": "trivy",
+    "flask": "flask"
+}
 
     check_equal(
         "Third-party resource count",
@@ -330,7 +345,7 @@ def main():
     )
 
     for resource in third_party:
-        first_word = re.sub(r"[^a-z0-9.]","",resource["name"].split()[0].lower())
+        first_word = re.sub(r"[^a-z0-9]","",resource["name"].split()[0].lower())
         alias = aliases.get(first_word, first_word)
 
         rows = markdown_third_party.get(alias)
