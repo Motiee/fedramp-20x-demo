@@ -1,0 +1,32 @@
+
+{
+  "documentType": "policy-procedure-index",
+  "formatVersion": "1.0",
+  "provider": "DemoCloud",
+  "serviceAcronym": "DC-SVS",
+  "certificationContext": {
+    "program": "FedRAMP 20x",
+    "class": "C",
+    "environment": "Educational Simulation"
+  },
+  "policies": [
+    {
+      "policyName": "DemoCloud Vulnerability Management Policy",
+      "documentId": "DCL-POL-VULN-001",
+      "fileName": "vulnerability-management.md",
+      "documentLocation": "fedramp/policies/vulnerability-management.md",
+      "summary": "Defines the laboratory process for vulnerability detection, evaluation, remediation, security evidence collection, and continuous validation limitations.",
+      "wordCount": 496,
+      "wordCountMethod": "Unicode alphanumeric tokens; hyphenated terms count as one token; Markdown formatting markers are excluded.",
+      "currentVersion": "0.1.0",
+      "lastUpdated": "2026-11-29",
+      "relatedFedRAMPPractices": [],
+      "relatedFedRAMPRules": [
+        "VDR-TFR-PDD",
+        "VDR-TFR-PCD",
+        "VDR-TFR-NMV"
+      ],
+      "implementationStatus": "Draft - Educational Simulation"
+    }
+  ]
+}
