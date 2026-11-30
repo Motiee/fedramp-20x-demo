@@ -148,7 +148,7 @@ system security categorization.
 |---|---|---|---|---|
 | DCL-IR-001 | DemoCloud Flask API | Application Source Code | app/main.py | Included in Training Scope |
 | DCL-IR-002 | DemoCloud GitHub Repository | Source Code Repository | GitHub | Included in Training Scope |
-| DCL-IR-003 | GitHub Actions Execution Environment | CI/CD Execution Platform | security-validation.yml | Included in Training Scope |
+| DCL-IR-003 | GitHub Actions Execution Environment | CI/CD Platform | security-validation.yml | Included in Training Scope |
 | DCL-IR-004 | Security Evidence Artifact Storage | Evidence Storage | GitHub Actions Artifacts | Included in Training Scope |
 | DCL-IR-005 | Trivy Security Scanner | Security Scanning Software | GitHub Actions | Included in Training Scope |
 | DCL-IR-006 | Flask Dependency | Third-Party Software Component | requirements.txt | Included in Training Scope |
