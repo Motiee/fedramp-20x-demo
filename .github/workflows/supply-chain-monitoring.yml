@@ -1,0 +1,51 @@
+
+name: Supply Chain Risk Monitoring - KSI-SCR-MON
+
+on:
+  schedule:
+    # Daily at 03:17 UTC
+    - cron: '17 3 * * *'
+
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  supply-chain-monitoring:
+    name: Third-Party Vulnerability Monitoring
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v7
+
+      - name: Run Trivy Dependency Scan
+        uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          scan-type: fs
+          scan-ref: .
+          scanners: vuln
+          format: json
+          output: trivy-results.json
+          exit-code: '0'
+
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: '3.13'
+
+      - name: Generate Security Evidence
+        run: python scripts/generate-evidence.py
+
+      - name: Upload Supply Chain Evidence
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: ksi-scr-mon-security-evidence
+          path: |
+            trivy-results.json
+            evidence/security-evidence.json
+            evidence/assessment-report.md
+          if-no-files-found: warn
+          retention-days: 30
